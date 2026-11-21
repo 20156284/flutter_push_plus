@@ -203,6 +203,60 @@ class FlutterPushPlus {
 
   static Future<void> cancelAllNotifications() => _local.cancelAll();
 
+  static bool _isAndroid() =>
+      !kIsWeb && defaultTargetPlatform == TargetPlatform.android;
+
+  /// 安卓本机是否正在打系统电话（MODE_IN_CALL），用来给来电回忙线；非安卓为 false。
+  static Future<bool> systemCallActive() async =>
+      _isAndroid() &&
+      await _channel.invokeMethod<bool>('systemCallActive') == true;
+
+  /// 安卓 14 起全屏来电意图需用户放行；更低版本与非安卓视为已放行。
+  static Future<bool> canUseFullScreenIntent() async =>
+      !_isAndroid() ||
+      await _channel.invokeMethod<bool>('canUseFullScreenIntent') != false;
+
+  static Future<void> openFullScreenIntentSettings() async {
+    if (_isAndroid()) {
+      await _channel.invokeMethod<void>('openFullScreenIntentSettings');
+    }
+  }
+
+  /// 安卓「显示在其他应用上层」权限（悬浮窗）；需宿主 gradle.properties 设 `pushPlus.callOverlay=true`。
+  static Future<bool> canDrawOverlays() async =>
+      _isAndroid() &&
+      await _channel.invokeMethod<bool>('canDrawOverlays') == true;
+
+  static Future<void> openOverlaySettings() async {
+    if (_isAndroid()) await _channel.invokeMethod<void>('openOverlaySettings');
+  }
+
+  /// 安卓系统悬浮气泡（可拖动，点击拉回 App）；没有悬浮窗权限或已在画中画时不显示，再调用只更新文字。
+  static Future<void> showOverlay(String text) async {
+    if (_isAndroid()) {
+      await _channel.invokeMethod<void>('showOverlay', {'text': text});
+    }
+  }
+
+  static Future<void> hideOverlay() async {
+    if (_isAndroid()) await _channel.invokeMethod<void>('hideOverlay');
+  }
+
+  /// 视频通话期间让页面退到桌面时自动进入画中画（安卓 12+，宿主 Activity 需 `supportsPictureInPicture`）；
+  /// 返回系统是否支持，不支持（低版本、iOS、Web）为 false。
+  static Future<bool> setPictureInPicture({
+    required bool enabled,
+    int width = 9,
+    int height = 16,
+  }) async =>
+      _isAndroid() &&
+      await _channel.invokeMethod<bool>('setPictureInPicture', {
+            'enabled': enabled,
+            'width': width,
+            'height': height,
+          }) ==
+          true;
+
   /// 运行时新建安卓通知渠道（如用户关了声音，换一个静音渠道）；iOS、Web 无此概念，直接忽略。
   static Future<void> createNotificationChannel(
     PushNotificationChannel channel,

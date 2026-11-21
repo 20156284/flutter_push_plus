@@ -102,6 +102,18 @@ class PushVoip {
     };
   }
 
+  /// iOS 本机是否有别的系统通话（已接通或拨出中）；[excludeUuids] 填 App 自己的通话 UUID，
+  /// 响铃中的来电不算。用来给来电回忙线；非 iOS 为 false。
+  static Future<bool> otherCallActive({
+    List<String> excludeUuids = const [],
+  }) async {
+    if (!_supported()) return false;
+    return await _channel.invokeMethod<Object?>('otherCallActive', {
+          'exclude': excludeUuids,
+        }) ==
+        true;
+  }
+
   /// 上报一通来电并弹出系统界面；系统拒绝（勿扰、拦截）为 false；同一通已在响算成功，返回 true。
   static Future<bool> reportIncoming(PushVoipCall call) async {
     if (!_supported()) return false;

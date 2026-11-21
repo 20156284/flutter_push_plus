@@ -173,6 +173,7 @@ val generatedManifest = layout.buildDirectory.file("generated/pushplus/AndroidMa
             appendLine("""<manifest xmlns:android="http://schemas.android.com/apk/res/android">""")
             (listOf("android.permission.POST_NOTIFICATIONS") +
                 listOfNotNull("android.permission.USE_FULL_SCREEN_INTENT".takeIf { prop("fullScreenIntent") == "true" }) +
+                listOfNotNull("android.permission.SYSTEM_ALERT_WINDOW".takeIf { prop("callOverlay") == "true" }) +
                 vendors.flatMap { it.permissions }
             ).forEach { appendLine("""    <uses-permission android:name="$it" />""") }
             vendors.joinToString("") { it.queries }.takeIf { it.isNotEmpty() }?.let { appendLine("    <queries>$it</queries>") }

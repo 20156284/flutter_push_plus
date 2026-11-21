@@ -1,3 +1,9 @@
+## 0.5.1
+
+- 新增 `FlutterPushPlus.systemCallActive`（安卓 `MODE_IN_CALL`）与 `PushVoip.otherCallActive`（iOS `CXCallObserver`，排除 App 自己的通话），被叫据此对来电回忙线。
+- 新增安卓全屏来电权限查询与跳转 `canUseFullScreenIntent`、`openFullScreenIntentSettings`（安卓 14 起需用户放行）。
+- 新增安卓通话悬浮窗 `canDrawOverlays`、`openOverlaySettings`、`showOverlay`、`hideOverlay` 与画中画 `setPictureInPicture`；悬浮窗权限由宿主 `pushPlus.callOverlay=true` 声明，画中画需宿主 Activity 设 `supportsPictureInPicture`。
+
 ## 0.5.0
 
 - 新增 iOS 系统来电 `PushVoip`：插件自己持有 PushKit 与 CallKit，宿主只需在 `Info.plist` 的 `UIBackgroundModes` 加 `voip`，不用写原生代码，也不再需要 `flutter_callkit_incoming`。

@@ -18,6 +18,7 @@ class FlutterPushPlusPlugin : FlutterPlugin, MethodChannel.MethodCallHandler, Ac
   PluginRegistry.NewIntentListener, ActivityPluginBinding.OnSaveInstanceStateListener {
   private lateinit var channel: MethodChannel
   private lateinit var context: Context
+  private lateinit var window: CallWindow
   private var activityBinding: ActivityPluginBinding? = null
   private var token: Map<String, String>? = null
   /** 冷启动由通知拉起时 Dart 还没挂处理器，先存着等 takeLaunchOpen 取走。 */
@@ -26,6 +27,7 @@ class FlutterPushPlusPlugin : FlutterPlugin, MethodChannel.MethodCallHandler, Ac
 
   override fun onAttachedToEngine(binding: FlutterPlugin.FlutterPluginBinding) {
     context = binding.applicationContext
+    window = CallWindow(context)
     channel = MethodChannel(binding.binaryMessenger, "flutter_push_plus")
     channel.setMethodCallHandler(this)
   }
@@ -68,6 +70,33 @@ class FlutterPushPlusPlugin : FlutterPlugin, MethodChannel.MethodCallHandler, Ac
         pendingOpen = null
       }
       "getBackgroundHandle" -> result.success(prefs().getLong("backgroundHandle", 0L).takeIf { it != 0L })
+      "systemCallActive" -> result.success(window.systemCallActive())
+      "canUseFullScreenIntent" -> result.success(window.canUseFullScreenIntent())
+      "openFullScreenIntentSettings" -> {
+        window.openFullScreenIntentSettings()
+        result.success(null)
+      }
+      "canDrawOverlays" -> result.success(window.canDrawOverlays())
+      "openOverlaySettings" -> {
+        window.openOverlaySettings()
+        result.success(null)
+      }
+      "showOverlay" -> {
+        window.showOverlay(call.argument<String>("text").orEmpty(), activityBinding?.activity)
+        result.success(null)
+      }
+      "hideOverlay" -> {
+        window.hideOverlay()
+        result.success(null)
+      }
+      "setPictureInPicture" -> result.success(
+        window.setPictureInPicture(
+          activityBinding?.activity,
+          call.argument<Boolean>("enabled") == true,
+          call.argument<Int>("width") ?: 9,
+          call.argument<Int>("height") ?: 16,
+        ),
+      )
       else -> result.notImplemented()
     }
   }

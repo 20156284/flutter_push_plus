@@ -56,6 +56,7 @@ final class PushPlusVoip: NSObject, PKPushRegistryDelegate, CXProviderDelegate {
         case "reportIncoming", "end", "connected": result(false)
         case "activeCalls", "takeDeclined": result([])
         case "setMuted": result(nil)
+        case "otherCallActive": result(false)
         default: result(FlutterMethodNotImplemented)
         }
       }
@@ -120,6 +121,12 @@ final class PushPlusVoip: NSObject, PKPushRegistryDelegate, CXProviderDelegate {
       result(calls.map { $0.value.payload($0.key) })
     case "takeDeclined":
       result(takeDeclined())
+    case "otherCallActive":
+      let exclude = Set((args["exclude"] as? [String] ?? []).compactMap(UUID.init(uuidString:)))
+      result(callController.callObserver.calls.contains { cx in
+        !cx.hasEnded && (cx.hasConnected || cx.isOutgoing) && !exclude.contains(cx.uuid)
+          && calls[cx.uuid] == nil && !closedCalls.contains(cx.uuid)
+      })
     default:
       result(FlutterMethodNotImplemented)
     }
